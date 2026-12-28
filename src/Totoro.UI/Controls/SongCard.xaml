@@ -116,7 +116,6 @@
             <local:LyricsView
                 IsActive="{x:Bind Song.IsCurrent, Mode=OneWay}"
                 Lines="{x:Bind Song.Lyrics, Mode=OneWay}"
-                Readings="{x:Bind Song.Readings, Mode=OneWay}"
                 Source="{x:Bind Song.Player, Mode=OneWay}"
                 Visibility="{x:Bind Song.HasLyrics, Mode=OneWay}" />
             <Grid ColumnSpacing="12">
@@ -136,9 +135,6 @@
                     Visibility="{x:Bind Song.HasLyrics, Mode=OneWay}">
                     <DropDownButton.Flyout>
                         <MenuFlyout Opening="OnReadingsOpening" Placement="BottomEdgeAlignedRight">
-                            <RadioMenuFlyoutItem Click="OnReadingsClick" Tag="Both" Text="Furigana + romaji" />
-                            <RadioMenuFlyoutItem Click="OnReadingsClick" Tag="Furigana" Text="Furigana" />
-                            <RadioMenuFlyoutItem Click="OnReadingsClick" Tag="Romaji" Text="Romaji" />
                             <RadioMenuFlyoutItem Click="OnReadingsClick" Tag="None" Text="Japanese only" />
                             <RadioMenuFlyoutItem Click="OnReadingsClick" Tag="English" Text="English" />
                         </MenuFlyout>
@@ -187,7 +183,6 @@
                 x:Name="VideoLyrics"
                 IsActive="{x:Bind Song.IsVideoOpen, Mode=OneWay}"
                 Lines="{x:Bind Song.Lyrics, Mode=OneWay}"
-                Readings="{x:Bind Song.Readings, Mode=OneWay}"
                 Visibility="{x:Bind Song.HasLyrics, Mode=OneWay}" />
         </StackPanel>
 

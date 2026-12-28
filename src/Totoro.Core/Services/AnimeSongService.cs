@@ -111,7 +111,7 @@ public sealed class AnimeSongService(IFactory<IMediaPlayer> players, ISongPlayer
 	private readonly ConcurrentDictionary<AnimeSong, SongLyrics> _lyrics = new();
 	private LyricReadings? _readings;
 
-	/// <summary>The readings shown with Japanese lyrics; remembered.</summary>
+	/// <summary>What the lyrics show; remembered.</summary>
 	public LyricReadings Readings
 	{
 		get => _readings ??= preferences.LyricReadings;
@@ -254,13 +254,13 @@ public sealed class AnimeSongService(IFactory<IMediaPlayer> players, ISongPlayer
 	}
 
 	/// <summary>
-	/// The song Shazam named <paramref name="title"/> (<paramref name="romanised"/> in Latin letters, if it's Japanese) by
-	/// <paramref name="artist"/>, and its anime, by name: the first song of that title, from a search for it, else among the
-	/// artist's songs. Not found, the candidates to pick from: the artist's songs, or what the title search found.
+	/// The song Shazam named <paramref name="title"/> by <paramref name="artist"/>, and its anime, by name: the first song of
+	/// that title, from a search for it, else among the artist's songs. Not found, the candidates to pick from: the artist's
+	/// songs, or what the title search found.
 	/// </summary>
-	public async Task<(SongMatch? Found, IReadOnlyList<SongMatch> Candidates)> FindSongAsync(string title, string romanised, string artist, CancellationToken ct = default)
+	public async Task<(SongMatch? Found, IReadOnlyList<SongMatch> Candidates)> FindSongAsync(string title, string artist, CancellationToken ct = default)
 	{
-		string[] names = [.. new[] { title, romanised }.Select(NormaliseTitle).Where(x => x.Length > 0)];
+		string[] names = [.. new[] { title }.Select(NormaliseTitle).Where(x => x.Length > 0)];
 		var artistName = NormaliseTitle(artist);
 		// Of those titled so, one by that singer first.
 		SongMatch? Pick(IReadOnlyList<SongMatch> songs) => songs
@@ -268,7 +268,7 @@ public sealed class AnimeSongService(IFactory<IMediaPlayer> players, ISongPlayer
 			.OrderByDescending(x => NormaliseTitle(x.Song.Artist).Contains(artistName))
 			.FirstOrDefault();
 
-		IReadOnlyList<SongMatch> byTitle = [.. await SearchSongsAsync(title, 10, ct), .. romanised != title && romanised.Length > 0 ? await SearchSongsAsync(romanised, 10, ct) : []];
+		IReadOnlyList<SongMatch> byTitle = await SearchSongsAsync(title, 10, ct);
 		if (Pick(byTitle) is { } found)
 		{
 			return (found, byTitle);

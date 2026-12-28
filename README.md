@@ -15,7 +15,7 @@ A Windows app for tracking and watching anime, and tracking and reading manga, b
 - **Schedule.** A calendar of when the episodes of what you're watching air.
 - **News.** The latest anime and manga headlines, from Anime News Network or MyAnimeList; pick one to read it right in the app, with its pictures and trailers. Don't care for news? Hide it from the menu in Settings.
 - **Episode numbering.** For sources that number episodes across seasons, it uses anime-relations, plus rules of your own.
-- **Music.** Each anime's openings and endings, from AnimeThemes, to listen to or watch, with their lyrics (from LRCLIB) lit up as they're sung, and Japanese shown with furigana and romaji. Hear one playing somewhere else on your PC? The listen button in the search box names it, and the anime it's from.
+- **Music.** Each anime's openings and endings, from AnimeThemes, to listen to or watch, with their lyrics (from LRCLIB) lit up as they're sung. Hear one playing somewhere else on your PC? The listen button in the search box names it, and the anime it's from.
 - **Playlists.** Keep the openings and endings you like in playlists, and play one whenever you want, in order or shuffled, looping the playlist or one song, and export them to a file to import on another PC. It plays on as you go round the app, with its controls at the bottom of the window, on every page, where you can drag to any part of the song, or click its cover to open its anime. With the app minimised, the media keys, Windows' media controls and the buttons under the app's taskbar thumbnail play, pause and skip it.
 - **Find an anime from a screenshot.** trace.moe finds which anime a picture is from.
 - **Name the characters in a picture.** Paste fan art or a collage on the Search page's Image tab (or ask the assistant) and AnimeTrace names each character, left to right, and the anime they're from.
@@ -38,7 +38,7 @@ A Windows app for tracking and watching anime, and tracking and reading manga, b
 | **Missed sequels and spin-offs**, filtered and sorted | **Schedule**: when what you're watching airs |
 | ![Manga Discover: trending and all-time popular manga](docs/screenshots/manga-discover.jpg) | ![The manga reader showing the first page of a chapter](docs/screenshots/manga-reader.jpg) |
 | **Manga**: discover, track and read | **Reader**: chapters open in the app |
-| ![An anime's openings and endings, one playing with its Japanese lyrics shown with furigana and romaji](docs/screenshots/music.jpg) | ![The Plugins page, filtered to the built-in plugins](docs/screenshots/plugins.jpg) |
+| ![An anime's openings and endings, one playing with its lyrics lit up as they're sung](docs/screenshots/music.jpg) | ![The Plugins page, filtered to the built-in plugins](docs/screenshots/plugins.jpg) |
 | **Music**: openings and endings, with lyrics as they're sung | **Plugins**: install sources, players and services, and change their settings |
 
 ## Building
@@ -86,7 +86,7 @@ Installed copies update themselves from those releases: Totoro looks for a newer
 ## License
 
 Totoro is MIT licensed; see [LICENSE](LICENSE). What it includes, and their licenses, are in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). NMeCab, which it ships, is LGPL-2.1; its license ships with the app.
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Thanks
 
@@ -95,5 +95,5 @@ Totoro is MIT licensed; see [LICENSE](LICENSE). What it includes, and their lice
 - Anime data comes from [AniList](https://anilist.co), [MyAnimeList](https://myanimelist.net) (its search, genres and schedule through [tenrai](https://tenrai.org), which serves the [Jikan](https://jikan.moe) API).
 - Episode details and id mappings come from [ani.zip](https://ani.zip) and [tenrai](https://tenrai.org), and MyAnimeList's reviews from tenrai. Other databases without reviews of their own show AniList's.
 - Skip times come from [Aniskip](https://aniskip.com), episode numbering from [anime-relations](https://github.com/erengy/anime-relations), and songs from [AnimeThemes](https://animethemes.moe).
-- Lyrics come from [LRCLIB](https://lrclib.net), with Japanese read by [NMeCab](https://github.com/komutan/NMeCab) (LGPL-2.1).
+- Lyrics come from [LRCLIB](https://lrclib.net).
 - [trace.moe](https://trace.moe) finds anime from screenshots, and [AnimeTrace](https://www.animetrace.com) names the characters in pictures.

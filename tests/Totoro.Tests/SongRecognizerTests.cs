@@ -62,15 +62,6 @@ public class SongRecognizerTests
 		Assert.Equal(0xCBF43926, ShazamSignature.Crc32(Encoding.ASCII.GetBytes("123456789")));
 	}
 
-	[Theory]
-	[InlineData("紅蓮の弓矢", "Guren no Yumiya")]
-	[InlineData("Gurenge!", "gurenge")]
-	[InlineData("crossing field", "Crossing Field")]
-	public void Titles_compare_romanised_and_by_letters_alone(string heard, string animeThemes)
-	{
-		Assert.Equal(AnimeSongService.NormaliseTitle(animeThemes), AnimeSongService.NormaliseTitle(MainWindowViewModel.Romanise(heard)));
-	}
-
 	// Made-up, in AnimeThemes' GraphQL artist search layout.
 	private const string ArtistSearch = """
 		{"data":{"search":{"artists":[{"performances":[

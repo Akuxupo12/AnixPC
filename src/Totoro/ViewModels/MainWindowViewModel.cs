@@ -381,7 +381,7 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<AnimeDat
 			}
 
 			var named = heard.Artist.Length > 0 ? $"\"{heard.Title}\" by {heard.Artist}" : $"\"{heard.Title}\"";
-			var (found, candidates) = await _songs.FindSongAsync(heard.Title, Romanise(heard.Title), heard.Artist, listen.Token);
+			var (found, candidates) = await _songs.FindSongAsync(heard.Title, heard.Artist, listen.Token);
 			if (found is null && candidates.Count == 0)
 			{
 				Warn("Song not found on AnimeThemes", $"It's {named}, which AnimeThemes doesn't have.");
@@ -412,10 +412,6 @@ public partial class MainWindowViewModel : ObservableObject, IRecipient<AnimeDat
 			IsListening = false;
 		}
 	}
-
-	// Japanese in Latin letters as AnimeThemes writes titles (e.g. 紅蓮の弓矢 as "guren no yumiya"); anything else as it is.
-	internal static string Romanise(string title) =>
-		string.Join(" ", UI.Controls.LyricsView.Split(title).Select(x => x.Reading is { } reading ? Romaji.FromKana(reading) : x.Text));
 
 	private void Warn(string title, string message)
 	{

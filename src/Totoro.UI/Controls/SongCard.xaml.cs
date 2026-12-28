@@ -175,8 +175,7 @@ public sealed partial class SongCard : UserControl
 		}
 	}
 
-	// The choice ticked, English only where the song has English lyrics, and readings only for lyrics in Japanese script
-	// (lyrics in romaji show as they are: "Original").
+	// The choice ticked, and English only where the song has English lyrics.
 	private void OnReadingsOpening(object sender, object e)
 	{
 		var japanese = Song?.HasJapanese == true;
@@ -188,12 +187,7 @@ public sealed partial class SongCard : UserControl
 				item.Text = japanese ? "Japanese only" : "Original";
 			}
 
-			item.IsEnabled = choice switch
-			{
-				LyricReadings.English => Song?.HasEnglish == true,
-				LyricReadings.None => true,
-				_ => japanese,
-			};
+			item.IsEnabled = choice != LyricReadings.English || Song?.HasEnglish == true;
 			item.IsChecked = item.Text == Song?.ReadingsName;
 		}
 	}

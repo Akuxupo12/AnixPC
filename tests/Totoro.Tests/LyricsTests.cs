@@ -55,15 +55,6 @@ public class LyricsTests
 	[Fact]
 	public void Parse_NoLines() => Assert.Empty(Lyrics.Parse("version: '1.0'\nmetadata:\n  instrumental: true\n"));
 
-	[Theory]
-	[InlineData("きょう", "kyou")]
-	[InlineData("がっこう", "gakkou")]
-	[InlineData("まっちゃ", "matcha")]
-	[InlineData("しんぶん", "shinbun")]
-	[InlineData("スーパー", "suupaa")]
-	[InlineData("ファイト!", "faito!")]
-	public void Romaji_FromKana(string kana, string expected) => Assert.Equal(expected, Romaji.FromKana(kana));
-
 	[Fact]
 	public void Score_JapaneseThenLengthThenWords()
 	{
@@ -91,18 +82,6 @@ public class LyricsTests
 		Assert.False(Lyrics.IsEnglish(Lines("kyou wa ii tenki desu", "ashita mo hareru", "sora ga aoi")));
 		Assert.False(Lyrics.IsEnglish(Lines("今日はいい天気です", "this is the day")));
 		Assert.False(Lyrics.IsEnglish([]));
-	}
-
-	[Fact]
-	public void Split_JapaneseWordsWithReadings_OthersWithout()
-	{
-		var cells = LyricsView.Split("今日はいい天気です OK go").ToList();
-
-		Assert.Contains(("今日", "きょう"), cells);
-		Assert.Contains(("天気", "てんき"), cells);
-		Assert.Equal([("OK", null), ("go", null)], cells.TakeLast(2));
-		// Nothing lost or added.
-		Assert.Equal("今日はいい天気ですOKgo", string.Concat(cells.Select(x => x.Text)));
 	}
 
 	[Fact]

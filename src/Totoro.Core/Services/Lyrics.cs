@@ -8,15 +8,13 @@ public sealed record LyricWord(TimeSpan Start, string Text);
 /// <param name="Words">The line's words with their times; empty if only the line is timed.</param>
 public sealed record LyricLine(TimeSpan Start, TimeSpan End, string Text, IReadOnlyList<LyricWord> Words);
 
-/// <summary>What a song's lyrics show: the Japanese with or without its readings, or the song's English lyrics.</summary>
+/// <summary>What a song's lyrics show: the lyrics as they're sung, or the song's English lyrics.</summary>
 public enum LyricReadings
 {
+	/// <summary>The lyrics as they're sung.</summary>
 	None,
-	Furigana,
-	Romaji,
-	Both,
 
-	/// <summary>The English lyrics, where there are any; otherwise as <see cref="Both"/>.</summary>
+	/// <summary>The English lyrics, where there are any; otherwise as <see cref="None"/>.</summary>
 	English,
 }
 

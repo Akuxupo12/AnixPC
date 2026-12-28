@@ -43,10 +43,10 @@ public static class PlaybackPreferences
 
 	extension(IPreferences preferences)
 	{
-		/// <summary>The readings shown with a song's Japanese lyrics.</summary>
+		/// <summary>What a song's lyrics show.</summary>
 		public Services.LyricReadings LyricReadings
 		{
-			get => preferences.ReadKey(LyricReadingsKey, Services.LyricReadings.Both);
+			get => preferences.ReadKey(LyricReadingsKey, Services.LyricReadings.None);
 			set => preferences.SaveKey(LyricReadingsKey, value);
 		}
 
