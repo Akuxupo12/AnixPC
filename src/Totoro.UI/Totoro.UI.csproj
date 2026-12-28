@@ -22,8 +22,6 @@
     <PackageReference Include="Microsoft.CodeAnalysis.Common" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" ExcludeAssets="all" />
-    <!-- Japanese words and their readings (with its dictionary), for the lyrics' furigana and romaji -->
-    <PackageReference Include="LibNMeCab.IpaDicBin" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinUIAnalyzer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
