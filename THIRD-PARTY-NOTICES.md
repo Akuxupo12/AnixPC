@@ -7,8 +7,6 @@ given. This file is shipped with the app.
 
 | Software | License | Copyright | Source |
 |---|---|---|---|
-| NMeCab 0.10.0 (LibNMeCab) | LGPL-2.1-or-later (or GPL-2.0-or-later) | Tsuyoshi Komuta | https://github.com/komutan/NMeCab |
-| IPADIC (LibNMeCab.IpaDicBin, the dictionary NMeCab reads) | IPADIC license (below) | Nara Institute of Science and Technology | https://github.com/komutan/NMeCab/tree/master/dic/ipadic |
 | Windows Community Toolkit (CommunityToolkit.WinUI.\*, CommunityToolkit.Labs.WinUI.\*) | MIT | .NET Foundation and Contributors | https://github.com/CommunityToolkit/Windows |
 | MVVM Toolkit (CommunityToolkit.Mvvm) | MIT | .NET Foundation and Contributors | https://github.com/CommunityToolkit/dotnet |
 | Uno Toolkit (SkeletonView, ported into Totoro.UI as ShimmerView) | MIT | Uno Platform | https://github.com/unoplatform/uno.toolkit.ui |
