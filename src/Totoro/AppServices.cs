@@ -79,6 +79,7 @@ internal static class AppServices
 			sp.GetRequiredService<ILogger<SongMediaControls>>()));
 		services.AddSingleton<SongRecognizer>();
 		services.AddDialog<ShowPickerDialog, ShowPickerDialogViewModel>();
+          services.AddDialog<AnixartWatchDialog, AnixartWatchDialogViewModel>();
 
 		services.AddCoreServices();
 		services.AddSingleton<MainWindowViewModel>();

@@ -16,6 +16,7 @@ using Totoro.Playback;
 using Totoro.UI.Dialogs;
 using WinUIEx;
 using Totoro.ViewModels;
+using Totoro.Modules.AnimeDatabase.Anixart;
 using Totoro.Setup;
 #if DEBUG
 // For the agent tools' HTTP server (see OnLaunched).
@@ -80,11 +81,21 @@ public partial class App : Application
 
 	public App()
 	{
-		// Before any window, and before registering for notifications, which use it.
+
+// Before any window, and before registering for notifications, which use it.
 		SetCurrentProcessExplicitAppUserModelID(AppUserModelId);
 
 		// One Totoro at a time: launched again, it shows the running one and exits, before loading plugins (which moves
 		// their folders about, under the running one).
+		var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName ?? string.Empty;
+		var logo = string.IsNullOrEmpty(exePath) ? string.Empty : $"{exePath},0";
+
+		Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForProtocolActivation(
+		    "vk54701760",
+		    logo,
+		    "VK ID",
+		    exePath);
+
 		var instance = Microsoft.Windows.AppLifecycle.AppInstance.FindOrRegisterForKey("Totoro");
 		if (!instance.IsCurrent)
 		{
@@ -136,6 +147,9 @@ public partial class App : Application
 
 	protected override async void OnLaunched(LaunchActivatedEventArgs args)
 	{
+var initialActivation =
+    Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
+
 		SetupWindow? setup = null;
 		if (_firstRun)
 		{
@@ -323,13 +337,38 @@ public partial class App : Application
 			notifications.Register();
 			notificationsRegistered = true;
 		}
-		catch (Exception ex)
+			catch (Exception ex)
 		{
 			// E.g. the self-contained runtime missing Microsoft.WindowsAppRuntime.Insights.Resource.dll; the app still runs, without notifications.
 			_host.Services.GetRequiredService<ILogger<App>>().LogWarning(ex, "Couldn't register for notifications");
 		}
-		// Another launch of Totoro, redirected here (see the constructor).
-		Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().Activated += (_, _) => window.DispatcherQueue.TryEnqueue(() => Show());
+
+		void HandleActivation(Microsoft.Windows.AppLifecycle.AppActivationArguments activation)
+		{
+
+if (activation.Kind == Microsoft.Windows.AppLifecycle.ExtendedActivationKind.Protocol &&
+				activation.Data is Windows.ApplicationModel.Activation.IProtocolActivatedEventArgs protocolArgs &&
+				protocolArgs.Uri.Scheme.Equals("vk54701760", StringComparison.OrdinalIgnoreCase))
+			{
+
+_host.Services.GetRequiredService<VkOAuthCallback>().Complete(protocolArgs.Uri);				_host.Services.GetRequiredService<ILogger<App>>()
+					.LogInformation("Received VK ID OAuth callback.");
+
+				Show();
+			}
+		}
+
+		// Initial launch, including a protocol activation.
+		HandleActivation(initialActivation);
+
+		// Another launch redirected here (see the constructor).
+		Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().Activated += (_, activation) =>
+			window.DispatcherQueue.TryEnqueue(() =>
+			{
+				HandleActivation(activation);
+				Show();
+			});
+
 		// Clicking the icon opens the window, so the menu only quits.
 		manager.TrayIconContextMenu += (sender, e) =>
 		{
@@ -405,7 +444,7 @@ public partial class App : Application
 		}
 
 		// The Plugins page lists the catalog (and its item the updates) as soon as it opens.
-		Status("Checking for plugin updates…");
+		Status("Checking for plugin updatesвЂ¦");
 		try
 		{
 			// Capped: a slow connection doesn't keep the window from opening (the page fetches it then).
@@ -433,7 +472,7 @@ public partial class App : Application
 	/// </summary>
 	private static async Task DownloadToolAsync(string name, SettingsAction action, Task install, SplashWindow? splash)
 	{
-		splash?.Status = $"Downloading {name}…";
+		splash?.Status = $"Downloading {name}вЂ¦";
 		void OnChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
 			if (splash is not null && action.IsBusy && action.Description != "")
@@ -611,7 +650,8 @@ public partial class App : Application
 			// The first of each kind is what a fresh install uses: AniList, and mpv in Totoro's window (downloaded as the app
 			// first starts, see RunStartupAsync).
 			new Modules.AnimeDatabase.Anilist.AnilistModule(),
-			new Modules.AnimeDatabase.MyAnimeList.MyAnimeListModule(),
+        new Modules.AnimeDatabase.Anixart.AnixartModule(),
+
 			new Modules.MediaPlayers.Mpv.MpvModule(),
 			new Modules.MediaPlayers.MediaFoundation.MediaFoundationModule(),
 			new Modules.TorrentStreamers.Rqbit.RqbitModule(),

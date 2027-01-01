@@ -29,7 +29,7 @@ public sealed partial class SetupWindow : Window
 
 		this.CenterOnScreen(680, 660);
 
-		_ = DatabasesStep.LoadAsync(plugins, "AnimeDatabase", builtIn: ["AniList", "MyAnimeList"]);
+		_ = DatabasesStep.LoadAsync(plugins, "AnimeDatabase", builtIn: ["AniList", "Anixart"]);
 		_ = ProvidersStep.LoadAsync(plugins, "AnimeProvider");
 		Wizard.StepChanged += OnStepChanged;
 		Wizard.Completed += (_, _) => _completion.TrySetResult();

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Totoro.Views.AnixartWatchDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Totoro.ViewModels"
+    xmlns:anixart="using:Totoro.Modules.AnimeDatabase.Anixart">
+
+    <StackPanel MinWidth="440" Spacing="12">
+        <ProgressRing
+            IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+            IsIndeterminate="True"
+            Width="28"
+            Height="28"
+            HorizontalAlignment="Center" />
+
+        <TextBlock Text="Озвучка" />
+        <ComboBox
+            ItemsSource="{x:Bind ViewModel.Dubbers, Mode=OneWay}"
+            SelectedItem="{x:Bind ViewModel.SelectedDubber, Mode=TwoWay}"
+            PlaceholderText="Выберите озвучку"
+            HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="anixart:AnixartDubber">
+                    <TextBlock Text="{x:Bind Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Text="Источник" />
+        <ComboBox
+            ItemsSource="{x:Bind ViewModel.Sources, Mode=OneWay}"
+            SelectedItem="{x:Bind ViewModel.SelectedSource, Mode=TwoWay}"
+            PlaceholderText="Выберите источник"
+            HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="anixart:AnixartSource">
+                    <TextBlock Text="{x:Bind Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Text="Серия" />
+        <ListView
+            MaxHeight="260"
+            ItemsSource="{x:Bind ViewModel.Episodes, Mode=OneWay}"
+            SelectedItem="{x:Bind ViewModel.SelectedEpisode, Mode=TwoWay}"
+            SelectionMode="Single">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AnixartEpisodeChoice">
+                    <TextBlock Text="{x:Bind Label}" />
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind ViewModel.Message, Mode=OneWay}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

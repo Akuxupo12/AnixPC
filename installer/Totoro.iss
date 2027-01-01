@@ -72,6 +72,13 @@ Type: dirifempty; Name: "{app}\Tools"
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[Registry]
+; VK ID OAuth callback protocol
+Root: HKCU; Subkey: "Software\Classes\vk54701760"; ValueType: string; ValueName: ""; ValueData: "URL:VK ID Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\vk54701760"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\vk54701760\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKCU; Subkey: "Software\Classes\vk54701760\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "Totoro"; AppUserModelToastActivatorCLSID: "DB818E89-7953-4806-AA3D-DD0DE0629516"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "Totoro"; AppUserModelToastActivatorCLSID: "DB818E89-7953-4806-AA3D-DD0DE0629516"; Tasks: desktopicon

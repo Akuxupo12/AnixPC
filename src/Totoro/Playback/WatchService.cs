@@ -359,6 +359,28 @@ public sealed partial class WatchService(
 		}
 
 		Show(PlaybackStatusKind.Progress, $"Getting episode {number}…", "Cancel", Cancel);
+		if (provider is Totoro.Modules.AnimeDatabase.Anixart.AnixartAnimeProvider)
+		{
+		    Show(PlaybackStatusKind.Progress, "Choose voiceover, source and episode...", "Cancel", Cancel);
+
+		    var selection = await dialogs.ShowAsync<
+		        Totoro.ViewModels.AnixartWatchDialogViewModel,
+		        Totoro.ViewModels.AnixartWatchSelection>(
+		        new Totoro.ViewModels.AnixartWatchRequest(provider, show, number));
+
+		    if (selection is not { } chosen)
+		    {
+		        Hide();
+		        return;
+		    }
+
+		    await PlayServerAsync(
+		        player, anime, (int)chosen.Episode.Number,
+		        chosen.Server, settings,
+		        track: true, offerEpisodes: true, ct);
+		    return;
+		}
+
 		await relations.EnsureAvailableAsync(ct);
 		if (shows.PickEpisode(await provider.GetEpisodesAsync(show.Id, ct), anime, number, settings.EpisodeNumbering) is not { } episode)
 		{

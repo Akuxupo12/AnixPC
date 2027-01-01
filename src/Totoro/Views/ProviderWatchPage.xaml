@@ -152,6 +152,7 @@
                 Visibility="{x:Bind ViewModel.HasShow, Mode=OneWay}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -161,8 +162,36 @@
                     Text="{x:Bind ViewModel.SelectedShow.Title, Mode=OneWay, FallbackValue=''}"
                     TextWrapping="Wrap" />
 
+                <StackPanel Grid.Row="1" Spacing="8">
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="Озвучка"
+                        ItemsSource="{x:Bind ViewModel.Dubbers, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedDubber, Mode=TwoWay}"
+                        PlaceholderText="Выбери озвучку">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DubberChoice">
+                                <TextBlock Text="{x:Bind Label, Mode=OneTime}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        Header="Источник"
+                        ItemsSource="{x:Bind ViewModel.Sources, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedSource, Mode=TwoWay}"
+                        PlaceholderText="Выбери источник">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SourceChoice">
+                                <TextBlock Text="{x:Bind Label, Mode=OneTime}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
                 <GridView
-                    Grid.Row="1"
+                    Grid.Row="2"
                     AutomationProperties.Name="Episodes"
                     ItemsSource="{x:Bind ViewModel.Episodes, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedEpisode, Mode=TwoWay}"

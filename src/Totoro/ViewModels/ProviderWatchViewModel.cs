@@ -9,6 +9,7 @@ using Totoro.Core.Modules.Streaming;
 using Totoro.Core.Settings;
 using Totoro.Playback;
 using Totoro.UI.Navigation;
+using Totoro.Modules.AnimeDatabase.Anixart;
 
 namespace Totoro.ViewModels;
 
@@ -21,6 +22,18 @@ public sealed record EpisodeChoice(ProviderEpisode Episode)
 	public string Label => $"Episode {Number}";
 
 	public override string ToString() => Label;
+}
+// Dubber like Anidub/DreamCast/Animevost
+public sealed record DubberChoice(AnixartDubber Dubber)
+{
+    public string Label => Dubber.Name;
+    public override string ToString() => Label;
+}
+// Source like SibNet/Kodik
+public sealed record SourceChoice(AnixartSource Source)
+{
+    public string Label => Source.Name;
+    public override string ToString() => Label;
 }
 
 /// <summary>
@@ -82,11 +95,17 @@ public sealed partial class ProviderWatchViewModel : NavigatableViewModel
 	/// <summary>Whether a show is picked: its episodes show then.</summary>
 	public bool HasShow => SelectedShow is not null;
 
+	[ObservableProperty] public partial IReadOnlyList<DubberChoice> Dubbers { get; private set; } = [];
+	[ObservableProperty] public partial DubberChoice? SelectedDubber { get; set; }
+
+	[ObservableProperty] public partial IReadOnlyList<SourceChoice> Sources { get; private set; } = [];
+	[ObservableProperty] public partial SourceChoice? SelectedSource { get; set; }
+
 	[ObservableProperty] public partial IReadOnlyList<EpisodeChoice> Episodes { get; private set; } = [];
 	[ObservableProperty] public partial EpisodeChoice? SelectedEpisode { get; set; }
 
-	[ObservableProperty] public partial IReadOnlyList<VideoServer> Streams { get; private set; } = [];
 
+	[ObservableProperty] public partial IReadOnlyList<VideoServer> Streams { get; private set; } = [];
 	[ObservableProperty]
 	[NotifyCanExecuteChangedFor(nameof(PlayCommand), nameof(DownloadCommand))]
 	public partial VideoServer? SelectedStream { get; set; }
@@ -156,19 +175,98 @@ public sealed partial class ProviderWatchViewModel : NavigatableViewModel
 	partial void OnSelectedCardChanged(AnimeModel? value) => SelectedShow = value is null ? null : _cardShows.GetValueOrDefault(value);
 
 	partial void OnSelectedShowChanged(ProviderShow? value)
-	{
-		Episodes = [];
-		SelectedEpisode = null;
-		Matches = [];
-		SelectedAnime = null;
-		if (value is null || Provider is not { } provider)
-		{
-			return;
-		}
+{
+        System.IO.File.AppendAllText(@"Z:\AnixPC-main\anixart-debug.log", "[Anixart] SelectedShowChanged: " + (value?.Title ?? "null") + Environment.NewLine);Dubbers = [];
+    SelectedDubber = null;
+    Sources = [];
+    SelectedSource = null;
+    Episodes = [];
+    SelectedEpisode = null;
+    Streams = [];
+    SelectedStream = null;
+    Matches = [];
+    SelectedAnime = null;
 
-		_ = LoadEpisodesAsync(provider, value, null);
-		_ = MatchAsync(value);
-	}
+    if (value is null || Provider is not AnixartAnimeProvider provider)
+        return;
+
+    _ = LoadAsync(
+        async () =>
+        {
+            var dubbers = await provider.GetDubbersAsync(value.Id, CancellationToken.None);
+            return dubbers.Select(x => new DubberChoice(x)).ToList();
+        },
+        () => SelectedShow == value,
+        dubbers =>
+        {
+            Dubbers = dubbers;
+            SelectedDubber = null;
+            return dubbers.Count > 0
+                ? ""
+                : "Р Р€ РЎРЊРЎвЂљР С•Р С–Р С• Р В°Р Р…Р С‘Р СР Вµ Р С—Р С•Р С”Р В° Р Р…Р ВµРЎвЂљ Р Т‘Р С•РЎРѓРЎвЂљРЎС“Р С—Р Р…РЎвЂ№РЎвЂ¦ Р С•Р В·Р Р†РЎС“РЎвЂЎР ВµР С”.";
+        });
+
+    _ = MatchAsync(value);
+}
+
+partial void OnSelectedDubberChanged(DubberChoice? value)
+{
+    Sources = [];
+    SelectedSource = null;
+    Episodes = [];
+    SelectedEpisode = null;
+    Streams = [];
+    SelectedStream = null;
+
+    if (value is null || SelectedShow is not { } show ||
+        Provider is not AnixartAnimeProvider provider)
+        return;
+
+    _ = LoadAsync(
+        async () =>
+        {
+            var sources = await provider.GetSourcesAsync(
+                show.Id, value.Dubber.Id, CancellationToken.None);
+            return sources.Select(x => new SourceChoice(x)).ToList();
+        },
+        () => SelectedDubber == value,
+        sources =>
+        {
+            Sources = sources;
+            return sources.Count > 0
+                ? ""
+                : "Р вЂќР В»РЎРЏ РЎРЊРЎвЂљР С•Р в„– Р С•Р В·Р Р†РЎС“РЎвЂЎР С”Р С‘ Р Р…Р ВµРЎвЂљ Р Т‘Р С•РЎРѓРЎвЂљРЎС“Р С—Р Р…РЎвЂ№РЎвЂ¦ Р С‘РЎРѓРЎвЂљР С•РЎвЂЎР Р…Р С‘Р С”Р С•Р Р†.";
+        });
+}
+
+partial void OnSelectedSourceChanged(SourceChoice? value)
+{
+    Episodes = [];
+    SelectedEpisode = null;
+    Streams = [];
+    SelectedStream = null;
+
+    if (value is null || SelectedShow is not { } show ||
+        SelectedDubber is not { } dubber ||
+        Provider is not AnixartAnimeProvider provider)
+        return;
+
+    _ = LoadAsync(
+        () => provider.GetEpisodesAsync(
+            show.Id, dubber.Dubber.Id, value.Source.Id, CancellationToken.None),
+        () => SelectedSource == value,
+        episodes =>
+        {
+            Episodes = episodes
+                .OrderBy(x => x.Number)
+                .Select(x => new EpisodeChoice(x))
+                .ToList();
+
+            return Episodes.Count > 0
+                ? ""
+                : "Р вЂ™ РЎРЊРЎвЂљР С•Р С Р С‘РЎРѓРЎвЂљР С•РЎвЂЎР Р…Р С‘Р С”Р Вµ Р Р…Р ВµРЎвЂљ РЎРѓР ВµРЎР‚Р С‘Р в„–.";
+        });
+}
 
 	/// <summary>Loads the show's episodes, picking the one with id <paramref name="keepEpisode"/> again (with its streams loaded again).</summary>
 	private Task LoadEpisodesAsync(IAnimeProvider provider, ProviderShow show, string? keepEpisode)
@@ -216,22 +314,35 @@ public sealed partial class ProviderWatchViewModel : NavigatableViewModel
 	private Task<int> AnimeEpisodeAsync(AnimeModel anime, EpisodeChoice episode) =>
 		_shows.GetAnimeEpisodeAsync(anime, [.. Episodes.Select(x => x.Episode)], episode.Episode, Numbering.Value, CancellationToken.None);
 
-	partial void OnSelectedEpisodeChanged(EpisodeChoice? value)
-	{
-		OnPropertyChanged(nameof(HasEpisode));
-		_ = UpdateTrackedEpisodeAsync();
-		Streams = [];
-		SelectedStream = null;
-		if (value is not null && Provider is { } provider)
-		{
-			_ = LoadAsync(() => provider.GetServersAsync(value.Episode, CancellationToken.None), () => SelectedEpisode == value, streams =>
-			{
-				Streams = streams;
-				SelectedStream = streams.FirstOrDefault();
-				return streams.Count > 0 ? "" : $"{provider.Name} has no streams of it.";
-			});
-		}
-	}
+partial void OnSelectedEpisodeChanged(EpisodeChoice? value)
+{
+    OnPropertyChanged(nameof(HasEpisode));
+    _ = UpdateTrackedEpisodeAsync();
+
+    Streams = [];
+    SelectedStream = null;
+
+    if (value is null ||
+        SelectedDubber is null ||
+        SelectedSource is null ||
+        Provider is not { } provider)
+        return;
+
+    _ = LoadAsync(
+        () => provider.GetServersAsync(value.Episode, CancellationToken.None),
+        () => SelectedEpisode == value &&
+              SelectedSource is not null &&
+              SelectedDubber is not null,
+        streams =>
+        {
+            Streams = streams;
+            SelectedStream = streams.FirstOrDefault();
+
+            return streams.Count > 0
+                ? ""
+                : $"{provider.Name} has no streams of it.";
+        });
+}
 
 	[RelayCommand]
 	private async Task SearchAsync()

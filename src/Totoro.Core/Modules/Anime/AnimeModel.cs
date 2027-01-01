@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -96,6 +96,7 @@ public sealed class AnimeId
 	public long AniDb { get; set; }
 	public long MyAnimeList { get; set; }
 	public long Anilist { get; set; }
+	public long Anixart { get; set; }
 	public long Kitsu { get; set; }
 	public long Simkl { get; set; }
 	public long AnimeNewsNetwork { get; set; }
